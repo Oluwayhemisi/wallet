@@ -5,7 +5,7 @@
 This project implements a digital wallet system that supports:
 
 1. User registration and account creation
-2. Wallet funding (admin only)
+2. Wallet funding (admin interface)
 3. Login with device management and session handling
 4. Transaction PIN setup
 5. Intra-wallet transfers
@@ -22,7 +22,7 @@ This project implements a digital wallet system that supports:
 
 ### 2. Wallet Operations
 
-* Fund wallets (admin-only)
+* Fund wallets (admin and any onboarded user)
 * Check wallet balance
 * Intra-wallet transfers with PIN verification
 
