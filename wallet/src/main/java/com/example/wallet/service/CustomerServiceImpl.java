@@ -8,6 +8,7 @@ import com.example.wallet.dto.response.LoginResponse;
 import com.example.wallet.dto.response.ResponseCode;
 import com.example.wallet.dto.request.UserRequest;
 import com.example.wallet.exception.UserException;
+import com.example.wallet.exception.WalletException;
 import com.example.wallet.model.Account;
 import com.example.wallet.model.Device;
 import com.example.wallet.model.User;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -137,6 +139,8 @@ public class CustomerServiceImpl implements CustomerService {
             userRepo.save(user);
 
             LoginResponse response = new LoginResponse();
+            Optional<Account> accountOpt = accountRepo.findByUserId(user.getId());
+            accountOpt.ifPresent(account -> response.setAccountNumber(account.getAccountNumber()));
             response.setSessionId(sessionId);
             response.setNewDevice(isNewDevice);
             return response;

@@ -1,5 +1,6 @@
 package com.example.wallet.model;
 
+import com.example.wallet.Enum.Role;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -42,4 +43,8 @@ public class User implements Serializable {
 
     @Column(nullable = false)
     private Boolean walletActivated = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.USER;
 }
