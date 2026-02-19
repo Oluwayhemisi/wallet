@@ -39,5 +39,7 @@ public class User implements Serializable {
 
     @Column
     private LocalDateTime lastLoginAt;
-    
+
+    @Column(nullable = false)
+    private Boolean walletActivated = false;
 }

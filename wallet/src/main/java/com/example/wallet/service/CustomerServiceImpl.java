@@ -3,10 +3,11 @@ package com.example.wallet.service;
 import com.example.wallet.config.SessionManager;
 import com.example.wallet.dto.DoTransDto;
 import com.example.wallet.dto.request.LoginRequest;
+import com.example.wallet.dto.request.SetPinRequest;
 import com.example.wallet.dto.response.LoginResponse;
 import com.example.wallet.dto.response.ResponseCode;
 import com.example.wallet.dto.request.UserRequest;
-import com.example.wallet.exception.WalletException;
+import com.example.wallet.exception.UserException;
 import com.example.wallet.model.Account;
 import com.example.wallet.model.Device;
 import com.example.wallet.model.User;
@@ -42,9 +43,9 @@ public class CustomerServiceImpl implements CustomerService {
     private SessionManager sessionManager;
 
     @Override
-    public String createUserAndAccount(UserRequest userRequest) throws WalletException {
+    public String createUserAndAccount(UserRequest userRequest) throws UserException {
         if (userRequest == null || userRequest.getEmail() == null || userRequest.getPassword() == null) {
-            throw new WalletException(ResponseCode.ERROR, "Invalid input");
+            throw new UserException(ResponseCode.ERROR, "Invalid input");
         }
 
         try {
@@ -57,15 +58,15 @@ public class CustomerServiceImpl implements CustomerService {
             initializeWalletBalance(savedAccount);
 
             return "Account has been successfully created with walletId: " + savedAccount.getAccountNumber();
-        } catch (WalletException e) {
-            throw new WalletException(ResponseCode.ERROR, "Failed to create user account: " + e.getMessage());
+        } catch (UserException e) {
+            throw new UserException(ResponseCode.ERROR, "Failed to create user account: " + e.getMessage());
         }
     }
 
 
-    private void validateUserExistence(String email) throws WalletException {
+    private void validateUserExistence(String email) throws UserException {
         if (userRepo.findByEmail(email).isPresent()) {
-            throw new WalletException(ResponseCode.ERROR, "User with this email already exists");
+            throw new UserException(ResponseCode.ERROR, "User with this email already exists");
         }
     }
 
@@ -96,19 +97,19 @@ public class CustomerServiceImpl implements CustomerService {
         return String.valueOf(ThreadLocalRandom.current().nextLong(1000000000L, 9999999999L));
     }
 
-    public LoginResponse login(LoginRequest request) throws WalletException {
+    public LoginResponse login(LoginRequest request) throws UserException {
         if (request == null || request.getEmail() == null || request.getDeviceDto() == null || request.getDeviceDto().getDeviceId() == null) {
-            throw new WalletException(ResponseCode.ERROR, "Invalid login request");
+            throw new UserException(ResponseCode.ERROR, "Invalid login request");
         }
 
         try {
             User user = userRepo.findByEmail(request.getEmail())
-                    .orElseThrow(() -> new WalletException(ResponseCode.ERROR, "User not found"));
+                    .orElseThrow(() -> new UserException(ResponseCode.ERROR, "User not found"));
 
             if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
                 user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);
                 userRepo.save(user);
-                throw new WalletException(ResponseCode.ERROR, "Incorrect password");
+                throw new UserException(ResponseCode.ERROR, "Incorrect password");
             }
 
             Device device = deviceRepository.findByDeviceId(request.getDeviceDto().getDeviceId());
@@ -126,7 +127,7 @@ public class CustomerServiceImpl implements CustomerService {
                 deviceRepository.save(device);
             } else {
                 if (!device.getUser().getId().equals(user.getId())) {
-                    throw new WalletException(ResponseCode.ERROR, "This device is registered to another user");
+                    throw new UserException(ResponseCode.ERROR, "This device is registered to another user");
                 }
             }
 
@@ -140,28 +141,60 @@ public class CustomerServiceImpl implements CustomerService {
             response.setNewDevice(isNewDevice);
             return response;
 
-        } catch (WalletException e) {
-            throw new WalletException(ResponseCode.ERROR, "Login failed: " + e.getMessage());
+        } catch (UserException e) {
+            throw new UserException(ResponseCode.ERROR, "Login failed: " + e.getMessage());
         }
     }
 
 
-    private void validateMaxDevices(User user, boolean isNewDevice) throws WalletException {
+    private void validateMaxDevices(User user, boolean isNewDevice) throws UserException {
         if (!isNewDevice) {
             return;
         }
-
         List<Device> userDevices = deviceRepository.findByUserId(user.getId());
         int maxDevices = 3;
 
         if (userDevices.size() >= maxDevices) {
-            throw new WalletException(ResponseCode.ERROR, "Maximum number of devices reached");
+            throw new UserException(ResponseCode.ERROR, "Maximum number of devices reached");
+        }
+    }
+
+    public String setTransactionPin(SetPinRequest pinRequest) throws UserException {
+
+        try {
+            if (!sessionManager.validateSession(pinRequest.getSessionId())) {
+                throw new UserException(ResponseCode.ERROR, "Invalid or expired session");
+            }
+            Device device = deviceRepository.findByDeviceId(pinRequest.getDeviceId());
+            if (device == null) {
+                throw new UserException(ResponseCode.ERROR, "Invalid device");
+            }
+            User user = device.getUser();
+            if (user == null) {
+                throw new UserException(ResponseCode.ERROR, "Customer not found");
+            }
+            Long sessionCustomerId = sessionManager.getUserId(pinRequest.getSessionId());
+            if (!user.getId().equals(sessionCustomerId)) {
+                throw new UserException(ResponseCode.ERROR, "Session does not belong to this device owner");
+            }
+
+            if (!pinRequest.getPin().equals(pinRequest.getRepeatPin())) {
+                throw new UserException(ResponseCode.ERROR, "PINs do not match");
+            }
+            if (!pinRequest.getPin().matches("\\d{4}")) {
+                throw new UserException(ResponseCode.ERROR, "PIN must be exactly 4 digits");
+            }
+            user.setTransactionPinHash(passwordEncoder.encode(pinRequest.getPin()));
+            user.setWalletActivated(true);
+            userRepo.save(user);
+
+            return "Transaction PIN set successfully";
+
+
+        } catch (Exception e) {
+            throw new UserException(ResponseCode.ERROR, "Error setting PIN: " + e.getMessage());
         }
     }
 
 
-    @Override
-    public void doIntraTransfer(DoTransDto request) {
-
-    }
 }

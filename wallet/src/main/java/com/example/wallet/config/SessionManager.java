@@ -9,6 +9,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class SessionManager {
+
+    private static final long SESSION_TIMEOUT_MINUTES = 30;
+
     private final Map<String, SessionData> sessionStore = new ConcurrentHashMap<>();
 
     public String createSession(Long userId) {
@@ -18,25 +21,34 @@ public class SessionManager {
     }
 
     public boolean validateSession(String sessionId) {
-        return sessionStore.containsKey(sessionId);
+        SessionData data = sessionStore.get(sessionId);
+        if (data == null) {
+            return false;
+        }
+
+        if (data.getCreatedAt().plusMinutes(SESSION_TIMEOUT_MINUTES)
+                .isBefore(LocalDateTime.now())) {
+            sessionStore.remove(sessionId);
+            return false;
+        }
+
+        return true;
     }
 
-    public Long getCustomerId(String sessionId) {
-        return sessionStore.get(sessionId).getCustomerId();
-    }
-
-    public void removeSession(String sessionId) {
-        sessionStore.remove(sessionId);
+    public Long getUserId(String sessionId) {
+        SessionData data = sessionStore.get(sessionId);
+        return data != null ? data.getUserId() : null;
     }
 
     @Getter
     private static class SessionData {
-        private final Long customerId;
+        private final Long userId;
         private final LocalDateTime createdAt;
 
-        public SessionData(Long customerId, LocalDateTime createdAt) {
-            this.customerId = customerId;
+        public SessionData(Long userId, LocalDateTime createdAt) {
+            this.userId = userId;
             this.createdAt = createdAt;
         }
     }
 }
+

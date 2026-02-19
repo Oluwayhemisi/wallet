@@ -8,4 +8,6 @@ import lombok.Setter;
 public class SetPinRequest {
     private String pin;
     private String repeatPin;
+    private String sessionId;
+    private String deviceId;
 }

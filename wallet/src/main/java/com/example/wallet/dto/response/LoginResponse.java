@@ -6,6 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class LoginResponse {
+
     private String sessionId;
     private boolean newDevice;
 }

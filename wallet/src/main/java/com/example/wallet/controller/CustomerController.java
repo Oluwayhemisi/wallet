@@ -1,6 +1,7 @@
 package com.example.wallet.controller;
 
 import com.example.wallet.dto.request.LoginRequest;
+import com.example.wallet.dto.request.SetPinRequest;
 import com.example.wallet.dto.request.UserRequest;
 import com.example.wallet.dto.response.LoginResponse;
 import com.example.wallet.exception.UserException;
@@ -26,7 +27,7 @@ public class CustomerController {
             String message = customerService.createUserAndAccount(userRequest);
             return ResponseEntity.ok(message);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.OK).body("An unexpected error occurred: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred: " + e.getMessage());
         }
     }
 
@@ -35,7 +36,7 @@ public class CustomerController {
         try {
             LoginResponse loginResponse = customerService.login(loginRequest);
             return ResponseEntity.ok(loginResponse);
-        } catch (WalletException e) {
+        } catch (UserException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(e.getMessage());
         } catch (Exception e) {
@@ -43,4 +44,23 @@ public class CustomerController {
                     .body("An unexpected error occurred: " + e.getMessage());
         }
     }
+
+    @PostMapping("/set-transaction-pin")
+    public ResponseEntity<String> setTransactionPin(
+            @RequestBody SetPinRequest request) {
+        try {
+            String message = customerService.setTransactionPin(request);
+            return ResponseEntity.ok(message);
+
+        } catch (UserException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(e.getMessage());
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("An unexpected error occurred: " + e.getMessage());
+        }
+    }
+
+
 }
