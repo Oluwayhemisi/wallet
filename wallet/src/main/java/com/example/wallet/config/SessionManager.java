@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class SessionManager {
 
-    private static final long SESSION_TIMEOUT_MINUTES = 30;
+    private static final long SESSION_TIMEOUT_MINUTES = 5;
 
     private final Map<String, SessionData> sessionStore = new ConcurrentHashMap<>();
 

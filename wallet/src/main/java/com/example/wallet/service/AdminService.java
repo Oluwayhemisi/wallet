@@ -28,7 +28,7 @@ public class AdminService {
     @Autowired
     private SessionManager sessionManager;
 
-    public WalletBalance fundWallet(String sessionId, Long targetUserId, BigDecimal amount) throws WalletException {
+    public WalletBalance fundWallet(String sessionId, String targetAccountNumber, BigDecimal amount) throws WalletException {
         if (!sessionManager.validateSession(sessionId)) {
             throw new WalletException(ResponseCode.ERROR, "Invalid or expired session");
         }
@@ -42,10 +42,12 @@ public class AdminService {
         if (admin.getRole() != Role.ADMIN && admin.getRole() != Role.SUPER_ADMIN) {
             throw new WalletException(ResponseCode.ERROR, "Unauthorized: Only admin can fund wallets");
         }
-        Account account = accountRepo.findByUserId(targetUserId).orElseThrow(() -> new WalletException(ResponseCode.ERROR, "Target account not found"));
+
+        Account account = accountRepo.findByAccountNumber(targetAccountNumber).orElseThrow(() -> new WalletException(ResponseCode.ERROR, "Target account not found"));
         WalletBalance wallet = walletBalanceRepo.findByAccount(account).orElseThrow(() -> new WalletException(ResponseCode.ERROR, "Wallet not found"));
         wallet.setAmount(wallet.getAmount().add(amount));
         walletBalanceRepo.save(wallet);
+
         return wallet;
     }
 

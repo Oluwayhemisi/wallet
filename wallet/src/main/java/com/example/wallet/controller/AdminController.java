@@ -20,8 +20,8 @@ public class AdminController {
     private AdminService adminService;
 
     @PostMapping("/fund-wallet")
-    public ResponseEntity<String> fundWallet(@RequestParam String sessionId, @RequestParam Long userId, @RequestParam BigDecimal amount) throws WalletException {
-        WalletBalance wallet = adminService.fundWallet(sessionId, userId, amount);
+    public ResponseEntity<String> fundWallet(@RequestParam String sessionId, @RequestParam String accountNumber, @RequestParam BigDecimal amount) throws WalletException {
+        WalletBalance wallet = adminService.fundWallet(sessionId, accountNumber, amount);
         return ResponseEntity.ok("Wallet funded successfully. New balance: " + wallet.getAmount());
     }
 }
