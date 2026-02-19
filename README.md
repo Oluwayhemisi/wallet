@@ -123,7 +123,7 @@ Response:
 }
 
 * Wallet
-* Fund Wallet (Admin Only)
+* Fund Wallet (Admin Interface)
 
 POST /api/admin/fund-wallet
 
