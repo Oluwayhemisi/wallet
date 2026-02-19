@@ -17,31 +17,14 @@ public class WalletController {
     private final WalletService walletService;
 
     @GetMapping("/balance")
-    public ResponseEntity<?> getBalance(@RequestParam String sessionId, @RequestParam String deviceId) {
-        try {
-            BigDecimal balance = walletService.getBalance(sessionId, deviceId);
-            return ResponseEntity.ok(balance);
-        } catch (WalletException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("An unexpected error occurred: " + e.getMessage());
-        }
+    public ResponseEntity<BigDecimal> getBalance(@RequestParam String sessionId, @RequestParam String deviceId) throws WalletException {
+        BigDecimal balance = walletService.getBalance(sessionId, deviceId);
+        return ResponseEntity.ok(balance);
     }
 
-
     @PostMapping("/transfer/intra")
-    public ResponseEntity<?> intraWalletTransfer(@RequestBody IntraTransferRequest request) {
-        try {
-            String response = walletService.intraWalletTransfer(request);
-            return ResponseEntity.ok(response);
-        } catch (WalletException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("An unexpected error occurred: " + e.getMessage());
-        }
+    public ResponseEntity<String> intraWalletTransfer(@RequestBody IntraTransferRequest request) throws WalletException {
+        String response = walletService.intraWalletTransfer(request);
+        return ResponseEntity.ok(response);
     }
 }

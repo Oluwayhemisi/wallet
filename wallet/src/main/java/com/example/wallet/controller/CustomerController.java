@@ -22,44 +22,21 @@ public class CustomerController {
     private final CustomerService customerService;
 
     @PostMapping("/create")
-    public ResponseEntity<String> createUser(@RequestBody UserRequest userRequest) {
-        try {
-            String message = customerService.createUserAndAccount(userRequest);
-            return ResponseEntity.ok(message);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred: " + e.getMessage());
-        }
+    public ResponseEntity<String> createUser(@RequestBody UserRequest userRequest) throws UserException {
+        String message = customerService.createUserAndAccount(userRequest);
+        return ResponseEntity.ok(message);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
-        try {
-            LoginResponse loginResponse = customerService.login(loginRequest);
-            return ResponseEntity.ok(loginResponse);
-        } catch (UserException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("An unexpected error occurred: " + e.getMessage());
-        }
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) throws UserException {
+        LoginResponse loginResponse = customerService.login(loginRequest);
+        return ResponseEntity.ok(loginResponse);
     }
 
     @PostMapping("/set-transaction-pin")
-    public ResponseEntity<String> setTransactionPin(
-            @RequestBody SetPinRequest request) {
-        try {
-            String message = customerService.setTransactionPin(request);
-            return ResponseEntity.ok(message);
-
-        } catch (UserException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
-
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("An unexpected error occurred: " + e.getMessage());
-        }
+    public ResponseEntity<String> setTransactionPin(@RequestBody SetPinRequest request) throws UserException {
+        String message = customerService.setTransactionPin(request);
+        return ResponseEntity.ok(message);
     }
 
 
